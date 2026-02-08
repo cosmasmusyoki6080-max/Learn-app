@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CosLove - Smart Dating App</title>
+
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/833/833472.png">
+
+  <style>
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body{
+      background: linear-gradient(135deg, #ff4b7d, #ffb86b);
+      min-height: 100vh;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    /* LOADER */
+    #loader{
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 1000;
+      text-align: center;
+    }
+
+    .spinner{
+      width: 65px;
+      height: 65px;
+      border: 7px solid #444;
+      border-top: 7px solid #ff4b7d;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin{
+      100%{transform: rotate(360deg);}
+    }
+
+    .hidden{
+      display: none;
+    }
+
+    /* NAVBAR */
+    header{
+      width: 100%;
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo{
+      font-size: 22px;
+      font-weight: bold;
+      color: #ffe600;
+    }
+
+    nav{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    nav button{
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    nav button:hover{
+      background: rgba(255,255,255,0.2);
+    }
+
+    .logout{
+      background: red !important;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    /* PAGES */
+    .page{
+      display: none;
+      padding: 30px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .page.active{
+      display: block;
+    }
+
+    @keyframes fadeIn{
+      from{opacity: 0; transform: translateY(20px);}
+      to{opacity: 1; transform: translateY(0);}
+    }
+
+    /* CARDS */
+    .card{
+      background: rgba(255,255,255,0.15);
+      padding: 30px;
+      border-radius: 18px;
+      max-width: 450px;
+      margin: auto;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      backdrop-filter: blur(15px);
+    }
+
+    .card h1{
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .subtext{
+      font-size: 14px;
+      margin-bottom: 20px;
+      opacity: 0.9;
+    }
+
+    input, textarea{
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      outline: none;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    textarea{
+      height: 110px;
+      resize: none;
+    }
+
+    /* BUTTONS */
+    .main-btn{
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: #ffe600;
+      color: black;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .main-btn:hover{
+      background: #ffdd00;
+      transform: scale(1.03);
+    }
+
+    .small{
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .link{
+      color: #ffe600;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* HOME */
+    .welcome-box{
+      background: rgba(0,0,0,0.25);
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 700px;
+      margin: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .welcome-box h1{
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .stats{
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card{
+      width: 220px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.15);
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+    }
+
+    .stat-card:hover{
+      transform: translateY(-5px);
+    }
+
+    /* PAGE TITLE */
+    .page-title{
+      text-align: center;
+      font-size: 26px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    /* DISCOVER */
+    .profile-card{
+      background: rgba(0,0,0,0.25);
+      padding: 20px;
+      border-radius: 20px;
+      max-width: 400px;
+      margin: auto;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .profile-card img{
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 18px;
+      margin-bottom: 10px;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .location{
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+
+    .interest-tag{
+      display: inline-block;
+      padding: 5px 10px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      font-size: 12px;
+      margin: 5px 3px;
+    }
+
+    /* LIKE/DISLIKE */
+    .buttons{
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      gap: 10px;
+    }
+
+    .btn{
+      width: 50%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .like{
+      background: #00ff99;
+      color: black;
+    }
+
+    .dislike{
+      background: #ff3b3b;
+      color: white;
+    }
+
+    .btn:hover{
+      transform: scale(1.05);
+    }
+
+    /* MATCHES */
+    .matches-list{
+      max-width: 650px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .match-card{
+      background: rgba(255,255,255,0.15);
+      padding: 15px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .match-card img{
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .match-info{
+      flex: 1;
+    }
+
+    .match-card button{
+      padding: 8px 14px;
+      border: none;
+      background: #ffe600;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .match-card button:hover{
+      transform: scale(1.05);
+    }
+
+    /* CHAT */
+    .chat-box{
+      max-width: 700px;
+      margin: auto;
+      background: rgba(0,0,0,0.25);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .chat-header{
+      padding: 15px;
+      background: rgba(0,0,0,0.35);
+      text-align: center;
+    }
+
+    .messages{
+      height: 320px;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .msg{
+      padding: 10px 14px;
+      margin: 10px 0;
+      border-radius: 12px;
+      width: fit-content;
+      max-width: 70%;
+      font-size: 14px;
+    }
+
+    .sent{
+      background: #ffe600;
+      color: black;
+      margin-left: auto;
+      font-weight: bold;
+    }
+
+    .received{
+      background: rgba(255,255,255,0.2);
+    }
+
+    .chat-input{
+      display: flex;
+      padding: 10px;
+      gap: 10px;
+      background: rgba(0,0,0,0.35);
+    }
+
+    .chat-input input{
+      flex: 1;
+      margin: 0;
+    }
+
+    .chat-input button{
+      background: #00ff99;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* PROFILE */
+    .profile-settings{
+      max-width: 520px;
+      margin: auto;
+      background: rgba(0,0,0,0.25);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .user-avatar{
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin-bottom: 10px;
+      border: 3px solid rgba(255,255,255,0.4);
+      object-fit: cover;
+    }
+
+    label{
+      display: block;
+      text-align: left;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    /* UPLOAD BUTTON */
+    .upload-btn{
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 15px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .upload-btn:hover{
+      background: rgba(255,255,255,0.3);
+    }
+
+    /* FILTER BOX */
+    .filter-box{
+      max-width: 650px;
+      margin: auto;
+      background: rgba(0,0,0,0.25);
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .filter-box h3{
+      text-align: center;
+      margin-bottom: 10px;
+      color: #ffe600;
+    }
+
+    /* FOOTER */
+    footer{
+      margin-top: 30px;
+      padding: 15px;
+      text-align: center;
+      background: rgba(0,0,0,0.3);
+      font-size: 14px;
+    }
+
+    /* RESPONSIVE */
+    @media(max-width: 768px){
+      nav{
+        justify-content: center;
+      }
+
+      nav button{
+        font-size: 12px;
+      }
+
+      .stats{
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .profile-card img{
+        height: 280px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <h2>CosLove ❤️</h2>
+    <p>Finding your perfect match...</p>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="hidden" id="navbar">
+    <h2 class="logo">CosLove ❤️</h2>
+    <nav>
+      <button onclick="showPage('homePage')">Home</button>
+      <button onclick="showPage('discoverPage')">Discover</button>
+      <button onclick="showPage('matchesPage')">Matches</button>
+      <button onclick="showPage('chatPage')">Chat</button>
+      <button onclick="showPage('profilePage')">Profile</button>
+      <button class="logout" onclick="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- LOGIN PAGE -->
+    <section class="page active" id="loginPage">
+      <div class="card">
+        <h1>Welcome to <span style="color:#ffe600;">CosLove</span> ❤️</h1>
+        <p class="subtext">Your next relationship starts here.</p>
+
+        <input type="text" id="loginName" placeholder="Enter your name">
+        <input type="email" id="loginEmail" placeholder="Enter your email">
+        <input type="password" id="loginPassword" placeholder="Enter password">
+
+        <button class="main-btn" onclick="login()">Login</button>
+        <p class="small">No account? <span onclick="showPage('signupPage')" class="link">Sign up here</span></p>
+      </div>
+    </section>
+
+    <!-- SIGNUP PAGE -->
+    <section class="page" id="signupPage">
+      <div class="card">
+        <h1>Create Account 💕</h1>
+        <p class="subtext">Join thousands of singles today.</p>
+
+        <input type="text" id="signupName" placeholder="Full Name">
+        <input type="number" id="signupAge" placeholder="Age">
+        <input type="text" id="signupLocation" placeholder="Location">
+        <input type="email" id="signupEmail" placeholder="Email">
+        <input type="password" id="signupPassword" placeholder="Password">
+
+        <button class="main-btn" onclick="signup()">Sign Up</button>
+        <p class="small">Already have account? <span onclick="showPage('loginPage')" class="link">Login</span></p>
+      </div>
+    </section>
+
+    <!-- HOME PAGE -->
+    <section class="page" id="homePage">
+      <div class="welcome-box">
+        <h1>Hello, <span id="userNameDisplay" style="color:#ffe600;">User</span> 👋</h1>
+        <p>Welcome to CosLove. Find love, friendship and real connection ❤️</p>
+        <br>
+        <button class="main-btn" onclick="showPage('discoverPage')">Start Matching</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <h3>🔥 Trending</h3>
+          <p>Most liked profiles today.</p>
+        </div>
+        <div class="stat-card">
+          <h3>💌 Messages</h3>
+          <p>Chat with your matches.</p>
+        </div>
+        <div class="stat-card">
+          <h3>🎯 Smart Match</h3>
+          <p>Interest based matching system.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCOVER PAGE -->
+    <section class="page" id="discoverPage">
+      <h1 class="page-title">Discover Matches 🔥</h1>
+
+      <div class="filter-box">
+        <h3>Filters</h3>
+        <label>Minimum Age</label>
+        <input type="number" id="minAge" value="18">
+
+        <label>Maximum Age</label>
+        <input type="number" id="maxAge" value="30">
+
+        <label>Location</label>
+        <input type="text" id="filterLocation" placeholder="e.g Nairobi">
+
+        <button class="main-btn" onclick="applyFilters()">Apply Filters</button>
+      </div>
+
+      <div class="profile-card" id="profileCard">
+        <img id="profileImage" src="" alt="Profile">
+        <h2 id="profileName"></h2>
+        <p id="profileBio"></p>
+        <p class="location" id="profileLocation"></p>
+
+        <div id="profileInterests"></div>
+
+        <div class="buttons">
+          <button class="btn dislike" onclick="dislike()">❌ Dislike</button>
+          <button class="btn like" onclick="like()">❤️ Like</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCHES PAGE -->
+    <section class="page" id="matchesPage">
+      <h1 class="page-title">Your Matches 💕</h1>
+      <div id="matchesList" class="matches-list">
+        <p class="small">No matches yet... go discover ❤️</p>
+      </div>
+    </section>
+
+    <!-- CHAT PAGE -->
+    <section class="page" id="chatPage">
+      <h1 class="page-title">Chat 💬</h1>
+
+      <div class="chat-box">
+        <div class="chat-header">
+          <h2 id="chatWith">Select a match</h2>
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="chat-input">
+          <input type="text" id="messageInput" placeholder="Type a message...">
+          <button onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE PAGE -->
+    <section class="page" id="profilePage">
+      <h1 class="page-title">My Profile 👤</h1>
+
+      <div class="profile-settings">
+        <img id="userProfilePhoto" src="https://cdn-icons-png.flaticon.com/512/4140/4140037.png" class="user-avatar">
+
+        <label class="upload-btn">
+          Upload Profile Photo 📷
+          <input type="file" id="photoUpload" accept="image/*" hidden onchange="uploadPhoto(event)">
+        </label>
+
+        <h2 id="profileUserName">User</h2>
+        <p id="profileUserEmail">user@email.com</p>
+
+        <label>About Me</label>
+        <textarea id="aboutMe" placeholder="Write something about yourself..."></textarea>
+
+        <label>My Interest</label>
+        <input type="text" id="myInterest" placeholder="e.g Music, Movies, Football">
+
+        <button class="main-btn" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="hidden" id="footer">
+    <p>© 2026 CosLove Dating App | Created by Cosmas 💻</p>
+  </footer>
+
+  <script>
+    // LOADER
+    window.onload = function () {
+      setTimeout(() => {
+        document.getElementById("loader").style.display = "none";
+      }, 2000);
+
+      loadSavedPhoto();
+    };
+
+    // USER DATA
+    let currentUser = null;
+    let matches = [];
+    let currentProfileIndex = 0;
+    let currentChatUser = null;
+
+    // PROFILES DATABASE
+    let profiles = [
+      {
+        name: "Aisha",
+        age: 21,
+        location: "Nairobi",
+        bio: "Sweet, loyal and loves music 🎶",
+        interests: ["Music", "Travel", "Romance"],
+        image: "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=800"
+      },
+      {
+        name: "Brenda",
+        age: 23,
+        location: "Mombasa",
+        bio: "Beach vibes 🌊 and positive energy 💕",
+        interests: ["Beach", "Movies", "Food"],
+        image: "https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=800"
+      },
+      {
+        name: "Faith",
+        age: 20,
+        location: "Machakos",
+        bio: "Introvert but romantic 😍",
+        interests: ["Books", "Coffee", "Music"],
+        image: "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=800"
+      },
+      {
+        name: "Diana",
+        age: 24,
+        location: "Kisumu",
+        bio: "Looking for serious love ❤️",
+        interests: ["Serious", "Gym", "Family"],
+        image: "https://images.pexels.com/photos/762020/pexels-photo-762020.jpeg?auto=compress&cs=tinysrgb&w=800"
+      },
+      {
+        name: "Cynthia",
+        age: 22,
+        location: "Nakuru",
+        bio: "Fun, outgoing and loves parties 🥳",
+        interests: ["Party", "Dance", "Fashion"],
+        image: "https://images.pexels.com/photos/1858175/pexels-photo-1858175.jpeg?auto=compress&cs=tinysrgb&w=800"
+      }
+    ];
+
+    let filteredProfiles = [...profiles];
+
+    // SHOW PAGES
+    function showPage(pageId) {
+      let pages = document.querySelectorAll(".page");
+      pages.forEach(page => page.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+
+      if (pageId === "discoverPage") {
+        loadProfile();
+      }
+    }
+
+    // SIGNUP
+    function signup() {
+      let name = document.getElementById("signupName").value;
+      let email = document.getElementById("signupEmail").value;
+      let age = document.getElementById("signupAge").value;
+      let location = document.getElementById("signupLocation").value;
+      let password = document.getElementById("signupPassword").value;
+
+      if (name === "" || email === "" || password === "" || age === "" || location === "") {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      localStorage.setItem("cosloveUser", JSON.stringify({ name, email, age, location }));
+      alert("Account created successfully! Login now.");
+      showPage("loginPage");
+    }
+
+    // LOGIN
+    function login() {
+      let name = document.getElementById("loginName").value;
+      let email = document.getElementById("loginEmail").value;
+      let password = document.getElementById("loginPassword").value;
+
+      if (name === "" || email === "" || password === "") {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      currentUser = { name, email };
+
+      document.getElementById("userNameDisplay").innerText = name;
+      document.getElementById("profileUserName").innerText = name;
+      document.getElementById("profileUserEmail").innerText = email;
+
+      document.getElementById("navbar").classList.remove("hidden");
+      document.getElementById("footer").classList.remove("hidden");
+
+      showPage("homePage");
+    }
+
+    // LOGOUT
+    function logout() {
+      currentUser = null;
+      matches = [];
+      currentProfileIndex = 0;
+      currentChatUser = null;
+      filteredProfiles = [...profiles];
+
+      document.getElementById("navbar").classList.add("hidden");
+      document.getElementById("footer").classList.add("hidden");
+
+      alert("Logged out successfully!");
+      showPage("loginPage");
+    }
+
+    // APPLY FILTERS
+    function applyFilters() {
+      let minAge = parseInt(document.getElementById("minAge").value);
+      let maxAge = parseInt(document.getElementById("maxAge").value);
+      let location = document.getElementById("filterLocation").value.toLowerCase();
+
+      filteredProfiles = profiles.filter(profile => {
+        let ageOk = profile.age >= minAge && profile.age <= maxAge;
+        let locationOk = location === "" || profile.location.toLowerCase().includes(location);
+        return ageOk && locationOk;
+      });
+
+      currentProfileIndex = 0;
+
+      if (filteredProfiles.length === 0) {
+        document.getElementById("profileCard").innerHTML = `
+          <h2>
